@@ -1,5 +1,6 @@
 'use strict';
 const BASE = process.env.SOURCE_BASE || 'https://test.ooobs.ru/api/v3';
+const MIN_AMOUNT = 200;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- загрузка ----------
@@ -167,15 +168,19 @@ function merge(recs, dropped, crmFetched, erpFetched) {
     };
   });
   clients.sort((a, b) => (a.phones[0] || a.emails[0] || '').localeCompare(b.phones[0] || b.emails[0] || ''));
+  // duplicates_merged считается ДО правила о «мелочёвке»
+  const duplicatesMerged = recs.length - clients.length;
+  // Правило клиента: не выводим клиентов с итоговой суммой < 200
+  const kept = clients.filter((c) => c.amount >= MIN_AMOUNT);
   return {
     result: {
-      clients,
+      clients: kept,
       stats: {
         crm_fetched: crmFetched,
         erp_fetched: erpFetched,
         records_dropped: dropped,
-        duplicates_merged: recs.length - clients.length,
-        unique_clients: clients.length,
+        duplicates_merged: duplicatesMerged,
+        unique_clients: kept.length,
       },
     },
     shared: [...shared].sort(),
