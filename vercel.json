@@ -1,0 +1,1 @@
+{ "functions": { "api/result.js": { "maxDuration": 60 } }, "rewrites": [{ "source": "/result", "destination": "/api/result" }] }
